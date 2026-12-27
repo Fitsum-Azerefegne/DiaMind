@@ -1,3 +1,9 @@
+---
+title: DiaMind
+sdk: docker
+app_port: 8000
+---
+
 # DiaMind
 
 DiaMind is a web app for people living with diabetes to journal their experiences, reflect on emotional distress, and explore helpful facts and games.
