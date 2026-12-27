@@ -11,7 +11,6 @@ import csv
 import secrets
 import joblib
 import numpy as np
-import torch
 from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, status
@@ -27,7 +26,6 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.units import inch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 
@@ -103,6 +101,7 @@ def get_model():
     if os.path.isdir(TRANSFORMER_MODEL_DIR):
         if _tokenizer is None or _transformer_model is None:
             try:
+                from transformers import AutoModelForSequenceClassification, AutoTokenizer
                 _tokenizer = AutoTokenizer.from_pretrained(TRANSFORMER_MODEL_DIR)
                 _transformer_model = AutoModelForSequenceClassification.from_pretrained(TRANSFORMER_MODEL_DIR)
                 _transformer_model.eval()
@@ -122,6 +121,7 @@ def score_text(text: str):
     model_kind, first, second = get_model()
 
     if model_kind == "transformer":
+        import torch
         tokenizer = first
         model = second
         inputs = tokenizer(
