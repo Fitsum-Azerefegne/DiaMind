@@ -10,10 +10,12 @@ import OnboardingModal from "./components/OnboardingModal";
 function AppShell() {
   const { user, checkingSession } = useAuth();
   const [view, setView] = useState("app");
+  const [guestMode, setGuestMode] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     if (user) {
+      setGuestMode(false);
       const key = `diamind_onboarded_${user.email}`;
       if (!localStorage.getItem(key)) {
         setShowOnboarding(true);
@@ -27,15 +29,22 @@ function AppShell() {
   }
 
   if (checkingSession) return null;
-  if (!user) return <AuthView />;
+
+  if (!user && !guestMode) {
+    return <AuthView onBrowseGuest={() => setGuestMode(true)} />;
+  }
 
   return (
-    <div className="page app-page">
+    <div>
       {showOnboarding && <OnboardingModal onDone={finishOnboarding} />}
-      <TopBar view={view} setView={setView} />
-      {view === "app" && <JournalView />}
+      <TopBar
+        view={view}
+        setView={setView}
+        onOpenAuth={() => setGuestMode(false)}
+      />
+      {view === "app" && <JournalView setView={setView} />}
       {view === "games" && <GamesView setView={setView} />}
-      {view === "settings" && <SettingsView setView={setView} />}
+      {view === "settings" && <SettingsView setView={setView} onOpenAuth={() => setGuestMode(false)} />}
     </div>
   );
 }

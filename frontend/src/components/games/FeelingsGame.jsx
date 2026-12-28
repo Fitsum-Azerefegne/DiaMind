@@ -1,63 +1,48 @@
 import { useState } from "react";
+import { HeartIcon } from "../BotanicalMark";
 
 const FEELINGS = [
-  { emoji: "😊", label: "Doing well", color: "warm" },
-  { emoji: "😤", label: "Frustrated", color: "" },
-  { emoji: "😰", label: "Anxious", color: "" },
-  { emoji: "😔", label: "Down", color: "" },
-  { emoji: "😤", label: "Burnt out", color: "" },
-  { emoji: "💪", label: "Proud of myself", color: "warm" },
+  { label: "Doing well" },
+  { label: "Frustrated" },
+  { label: "Anxious" },
+  { label: "A little low" },
+  { label: "Worn out" },
+  { label: "Proud of myself" },
 ];
 
 const RESPONSES = {
   "Doing well": {
-    text: "That's so good to hear! 🌟 Seriously — good days with T1D deserve to be celebrated. Whatever you did today, it worked. Hold onto that feeling.",
-    prompt: "What made today feel good? (optional)",
-    blue: false,
+    text: "That's so good to hear. Good days with T1D deserve to be noticed and held onto.",
+    prompt: "What made today feel steady? (optional)",
   },
-  "Frustrated": {
-    text: "Frustration with T1D is so valid. The unpredictability, the constant decisions, the numbers that don't cooperate — it's genuinely exhausting. You're not alone in this. 💙",
-    prompt: "Want to say what's been frustrating? Sometimes just naming it helps.",
-    blue: true,
+  Frustrated: {
+    text: "Frustration with T1D is deeply valid. The unpredictability and constant decisions are exhausting.",
+    prompt: "Want to name what's been frustrating?",
   },
-  "Anxious": {
-    text: "Anxiety and T1D often go hand in hand — there's always something to watch, something to worry about. Take a breath. You're managing something really hard, and you're still here. 💙",
-    prompt: "What's been on your mind? You can write it out here.",
-    blue: true,
+  Anxious: {
+    text: "Take a slow breath. You're carrying something complex, and you're still here.",
+    prompt: "What's been sitting on your mind?",
   },
-  "Down": {
-    text: "It's okay to have hard days. You don't have to be strong all the time. Living with T1D is a lot, and feeling down sometimes doesn't mean you're failing — it means you're human. 💙",
-    prompt: "Want to share what's going on? No pressure at all.",
-    blue: true,
+  "A little low": {
+    text: "It's okay to have quieter, heavier days. You don't have to be strong every hour.",
+    prompt: "Share whatever feels right — or leave it blank.",
   },
-  "Burnt out": {
-    text: "Diabetes burnout is real and it's recognized — it's not weakness, it's what happens when you've been managing something relentlessly for a long time. Please be kind to yourself today. 💙",
-    prompt: "What's been the hardest part lately?",
-    blue: true,
+  "Worn out": {
+    text: "Diabetes burnout is real. It's not weakness — it's what happens after relentless effort.",
+    prompt: "What has felt heaviest lately?",
   },
   "Proud of myself": {
-    text: "YES! 🎉 You should be proud. Managing T1D takes skill, discipline, and resilience every single day. Whatever you did — big or small — it counts. You're doing amazing.",
-    prompt: "Tell me what you're proud of! I want to hear it 🌟",
-    blue: false,
+    text: "You should be proud. Managing T1D takes quiet resilience every single day.",
+    prompt: "What are you proud of today?",
   },
 };
-
-const AFFIRMATIONS = [
-  "You are more than your numbers. 💙",
-  "Every day with T1D is a small act of courage.",
-  "You don't have to be perfect — you just have to keep going.",
-  "Your feelings about this are valid. All of them.",
-  "Managing T1D is a full-time job. Give yourself credit.",
-  "You are not alone in this. There's a whole community behind you.",
-  "Bad days don't erase all the good ones.",
-  "You showed up today. That matters.",
-];
 
 export default function FeelingsGame() {
   const [selected, setSelected] = useState(null);
   const [note, setNote] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [affirmation] = useState(() => AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)]);
+
+  const response = selected ? RESPONSES[selected] : null;
 
   function reset() {
     setSelected(null);
@@ -65,58 +50,64 @@ export default function FeelingsGame() {
     setSubmitted(false);
   }
 
-  const response = selected ? RESPONSES[selected.label] : null;
-
   return (
-    <div className="card">
-      <h2>How are you feeling right now?</h2>
-      <p className="settings-copy">No wrong answers. This is just for you — a moment to check in with yourself. 💙</p>
+    <section className="card" style={{ padding: "32px 34px" }}>
+      <h2 style={{ fontFamily: "var(--serif)", fontSize: 30, fontWeight: 400, margin: "0 0 6px" }}>
+        Where are you at right now?
+      </h2>
 
       {!submitted ? (
         <>
           <div className="feelings-grid">
             {FEELINGS.map((f) => (
               <button
+                type="button"
                 key={f.label}
-                className={`feeling-btn ${selected?.label === f.label ? `selected ${f.color}` : ""}`}
-                onClick={() => setSelected(f)}
+                className={`feeling-tile ${selected === f.label ? "selected" : ""}`}
+                onClick={() => setSelected(f.label)}
               >
-                <span className="feeling-emoji">{f.emoji}</span>
-                <span className="feeling-label">{f.label}</span>
+                <span style={{ color: "var(--olive)" }}>
+                  <HeartIcon size={20} />
+                </span>
+                <span>{f.label}</span>
               </button>
             ))}
           </div>
 
           {response && (
-            <>
-              <div className={`feeling-response ${response.blue ? "blue" : ""}`}>
-                {response.text}
-              </div>
-              <p className="feeling-prompt">{response.prompt}</p>
+            <div style={{ marginTop: 24 }}>
+              <div className="result-message">{response.text}</div>
+              <p style={{ fontSize: 13.5, color: "var(--muted)", margin: "0 0 10px" }}>
+                {response.prompt}
+              </p>
               <textarea
-                className="feeling-input"
+                className="journal-textarea"
+                style={{ minHeight: 96, border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Write here... or leave it blank, that's okay too."
+                placeholder="Write here... or leave it blank."
               />
-              <div className="actions">
-                <button className="primary" onClick={() => setSubmitted(true)}>Done ✓</button>
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
+                <button type="button" className="btn-olive" onClick={() => setSubmitted(true)}>
+                  Done
+                </button>
               </div>
-            </>
+            </div>
           )}
         </>
       ) : (
-        <div style={{ textAlign: "center", padding: "20px 0" }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>🌟</div>
-          <p style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", marginBottom: 8 }}>
-            Thanks for checking in with yourself today.
+        <div style={{ padding: "26px 0 8px" }}>
+          <p style={{ fontFamily: "var(--serif)", fontSize: 22, margin: "0 0 8px" }}>
+            Thank you for checking in with yourself.
           </p>
-          <p style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 20, fontStyle: "italic" }}>
-            "{affirmation}"
+          <p style={{ color: "var(--muted)", fontSize: 14, margin: "0 0 20px" }}>
+            You showed up today — that matters.
           </p>
-          <button className="ghost-btn on-paper" onClick={reset}>Check in again</button>
+          <button type="button" className="pill-outline-btn" onClick={reset}>
+            Check in again
+          </button>
         </div>
       )}
-    </div>
+    </section>
   );
 }

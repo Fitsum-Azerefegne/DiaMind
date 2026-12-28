@@ -1,35 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
+import TopBar from "./TopBar";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BotanicalSprig,
+  EyeIcon,
+  FeatherIcon,
+} from "./BotanicalMark";
 
-const LEGEND = [
-  { label: "Management overwhelm", desc: "Exhaustion from the daily workload of carbs, dosing, monitoring" },
-  { label: "Guilt / shame", desc: "Self-blame tied to numbers or perceived management \"failures\"" },
-  { label: "Fear of complications", desc: "Anxiety centered on long-term health outcomes" },
-  { label: "Social isolation", desc: "Feeling unseen or misunderstood by people around you" },
-  { label: "Hopelessness", desc: "\"What's the point\" language, or a sense of futility" },
-];
-
-export default function AuthView() {
+export default function AuthView({ onBrowseGuest }) {
   const { loginWithToken } = useAuth();
   const googleButtonRef = useRef(null);
   const [isSignup, setIsSignup] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
-    if (!googleClientId || !googleButtonRef.current) {
-      return;
-    }
+    if (!googleClientId || !googleButtonRef.current) return;
 
     const renderGoogleButton = () => {
-      if (!window.google?.accounts?.id || !googleButtonRef.current) {
-        return;
-      }
-
+      if (!window.google?.accounts?.id || !googleButtonRef.current) return;
       googleButtonRef.current.innerHTML = "";
       window.google.accounts.id.initialize({
         client_id: googleClientId,
@@ -49,7 +45,7 @@ export default function AuthView() {
       window.google.accounts.id.renderButton(googleButtonRef.current, {
         theme: "outline",
         size: "large",
-        shape: "pill",
+        shape: "rectangular",
         width: 380,
         text: isSignup ? "signup_with" : "signin_with",
       });
@@ -78,9 +74,8 @@ export default function AuthView() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-
     if (!email || !password) {
-      setError("Please fill in both fields.");
+      setError("Please fill in both email and password.");
       return;
     }
     if (isSignup && password.length < 8) {
@@ -90,7 +85,9 @@ export default function AuthView() {
 
     setLoading(true);
     try {
-      const resp = isSignup ? await api.signup(email, password) : await api.login(email, password);
+      const resp = isSignup
+        ? await api.signup(email, password)
+        : await api.login(email, password);
       await loginWithToken(resp.access_token);
     } catch (err) {
       setError(err.message);
@@ -100,92 +97,59 @@ export default function AuthView() {
   }
 
   return (
-    <div className="page auth-page">
-      <div className="auth-shell">
-        <section className="auth-intro">
-          <div className="auth-brand-lockup">
-            <div className="brand-mark brand-mark-large" aria-hidden="true">
-              <span />
+    <div>
+      <TopBar isAuthScreen onBackToJournal={onBrowseGuest} />
+
+      <main className="auth-shell">
+        <section className="auth-botanical-card">
+          <div>
+            <div className="kicker">
+              <span className="kicker-line" />
+              MORE THAN THE NUMBERS
             </div>
-            <div>
-              <div className="auth-brand-name">DiaMind</div>
-              <p className="auth-brand-tagline">A private place for the emotional side of T1D</p>
-            </div>
+            <h1 className="auth-botanical-title">
+              A place to
+              <br />
+              just be <em>you.</em>
+            </h1>
+            <p className="auth-botanical-lead">
+              A little space for the emotional side of T1D.
+            </p>
           </div>
 
-          <div className="auth-kicker">Track feelings. Surface patterns. Protect privacy.</div>
-          <h1>{isSignup ? "Build a clearer picture of the hard days" : "Make the invisible load visible"}</h1>
-          <p className="auth-lead">
-            DiaMind turns your journal entries into a sharper view of overwhelm, guilt, fear, and isolation so you can see what keeps showing up instead of carrying it alone.
-          </p>
-
-          <div className="auth-stats">
-            <div className="stat-card">
-              <div className="stat-value">1</div>
-              <div className="stat-label">private journal</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">3</div>
-              <div className="stat-label">ways to reflect</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">0</div>
-              <div className="stat-label">medical advice</div>
-            </div>
+          <div className="auth-botanical-art">
+            <BotanicalSprig size={156} />
           </div>
 
-          <div className="auth-feature-grid">
-            <div className="auth-feature">
-              <div className="auth-feature-index">01</div>
-              <h3>Write plainly</h3>
-              <p>Capture the day in your own words, without having to sanitize the hard parts.</p>
-            </div>
-            <div className="auth-feature">
-              <div className="auth-feature-index">02</div>
-              <h3>Read the signals</h3>
-              <p>See the emotional patterns hidden inside the language you already use.</p>
-            </div>
-            <div className="auth-feature">
-              <div className="auth-feature-index">03</div>
-              <h3>Spot momentum</h3>
-              <p>Watch the trend over time so one rough night does not define the story.</p>
-            </div>
-          </div>
-
-          <div className="auth-proof-row">
-            {LEGEND.slice(0, 3).map((item) => (
-              <div className="auth-proof-pill" key={item.label}>
-                <span />
-                {item.label}
-              </div>
-            ))}
+          <div className="auth-botanical-quote">
+            <span style={{ color: "var(--olive)", marginTop: 3 }}>
+              <FeatherIcon size={18} />
+            </span>
+            <span>Some days, showing up is enough.</span>
           </div>
         </section>
 
-        <section className="auth-panel card">
-          <div className="auth-panel-head">
-            <div>
-              <div className="auth-panel-kicker">{isSignup ? "Create your account" : "Welcome back"}</div>
-              <h2>{isSignup ? "Start your private space" : "Sign in to continue"}</h2>
-            </div>
-            <div className="auth-panel-chip">Secure by design</div>
+        <section className="auth-form-col">
+          <div className="kicker" style={{ marginBottom: 4 }}>
+            {isSignup ? "CREATE YOUR SPACE" : "YOUR JOURNAL IS HERE"}
           </div>
-
-          <p className="auth-panel-copy">
-            {isSignup ? "Join DiaMind and start turning your entries into clear emotional patterns." : "Pick up where you left off and keep tracking what matters."}
+          <h2 className="auth-form-title">
+            {isSignup ? "Start your journal." : "Welcome back."}
+          </h2>
+          <p className="auth-form-sub">
+            {isSignup
+              ? "A private, quiet place to write without pressure."
+              : "Pick up wherever you left off."}
           </p>
 
-          <div className="google-auth-wrap">
-            <div ref={googleButtonRef} className="google-button-slot" />
-          </div>
-
-          <div className="auth-divider"><span>or</span></div>
-
           {error && <div className="error-msg">{error}</div>}
+
           <form onSubmit={handleSubmit}>
             <div className="field">
-              <label>Email</label>
+              <label htmlFor="auth-email">Email address</label>
               <input
+                id="auth-email"
+                className="input"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -193,31 +157,92 @@ export default function AuthView() {
                 autoComplete="email"
               />
             </div>
+
             <div className="field">
-              <label>Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                autoComplete={isSignup ? "new-password" : "current-password"}
-              />
+              <div className="field-head">
+                <label htmlFor="auth-password">Password</label>
+              </div>
+              <div className="input-wrap">
+                <input
+                  id="auth-password"
+                  className="input"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  style={{ paddingRight: 42 }}
+                />
+                <button
+                  type="button"
+                  className="eye-btn"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  <EyeIcon off={showPassword} size={18} />
+                </button>
+              </div>
             </div>
-            <div className="actions auth-actions">
-              <button className="primary" type="submit" disabled={loading}>
-                {loading ? (isSignup ? "Signing up..." : "Logging in...") : (isSignup ? "Sign up" : "Log in")}
-              </button>
-            </div>
+
+            <button className="btn-olive full" type="submit" disabled={loading} style={{ marginTop: 8 }}>
+              <span>{loading ? (isSignup ? "Creating account..." : "Signing in...") : (isSignup ? "Create account" : "Sign in")}</span>
+              <ArrowRightIcon size={16} />
+            </button>
           </form>
-          <div className="switch-line">
+
+          {googleClientId && (
+            <div style={{ marginTop: 18 }}>
+              <div className="auth-divider"><span>or</span></div>
+              <div ref={googleButtonRef} style={{ display: "flex", justifyContent: "center" }} />
+            </div>
+          )}
+
+          <div className="auth-switch">
             {isSignup ? (
-              <>Already have an account? <button onClick={() => { setIsSignup(false); setError(""); }}>Log in</button></>
+              <>
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  className="inline-link"
+                  onClick={() => {
+                    setIsSignup(false);
+                    setError("");
+                  }}
+                >
+                  Sign in <ArrowUpRightIcon />
+                </button>
+              </>
             ) : (
-              <>Don't have an account? <button onClick={() => { setIsSignup(true); setError(""); }}>Sign up</button></>
+              <>
+                New here?{" "}
+                <button
+                  type="button"
+                  className="inline-link"
+                  onClick={() => {
+                    setIsSignup(true);
+                    setError("");
+                  }}
+                >
+                  Create an account <ArrowUpRightIcon />
+                </button>
+              </>
             )}
           </div>
+
+          {onBrowseGuest && (
+            <div className="auth-divider" style={{ marginTop: 22 }}>
+              <button
+                type="button"
+                className="inline-link"
+                style={{ fontSize: 12.5, color: "var(--muted)", fontWeight: 400 }}
+                onClick={onBrowseGuest}
+              >
+                or take a look around
+              </button>
+            </div>
+          )}
         </section>
-      </div>
+      </main>
     </div>
   );
 }

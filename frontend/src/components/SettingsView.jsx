@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 
-export default function SettingsView({ setView }) {
+export default function SettingsView({ setView, onOpenAuth }) {
   const { token, logout, user } = useAuth();
   const isGoogleAccount = user?.auth_provider === "google";
 
@@ -52,70 +52,126 @@ export default function SettingsView({ setView }) {
   }
 
   return (
-    <>
-      <header className="hero">
-        <div className="eyebrow">DiaMind — account</div>
-        <h1>Settings</h1>
-        <p>Manage your account and your data.</p>
-      </header>
-
-      <div className="card">
-        <h2>Change password</h2>
-        {isGoogleAccount && <p className="settings-copy">This account was created with Google sign-in. Leave the current password blank to set a local password.</p>}
-        {pwError && <div className="error-msg">{pwError}</div>}
-        {pwSuccess && <div className="success-msg">{pwSuccess}</div>}
-        {!isGoogleAccount && (
-          <div className="field">
-            <label>Current password</label>
-            <input type="password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} autoComplete="current-password" />
+    <main className="page-container" style={{ maxWidth: 760 }}>
+      <header className="editorial-header">
+        <div>
+          <div className="kicker">
+            <span className="kicker-line" />
+            YOUR SPACE
           </div>
-        )}
-        <div className="field">
-          <label>{isGoogleAccount ? "Set a password" : "New password"}</label>
-          <input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="At least 8 characters" autoComplete="new-password" />
+          <h1 className="editorial-title">Settings</h1>
+          <p className="editorial-subtitle">Manage your account and your journal data.</p>
         </div>
-        <div className="actions">
-          <button className="primary" onClick={handleChangePassword} disabled={pwLoading}>
-            {pwLoading ? "Updating..." : "Update password"}
-          </button>
-        </div>
-      </div>
 
-      <div className="card danger-card">
-        <h2>Export your data</h2>
-        <p className="settings-copy">Download every journal entry you've written, with its detected signals — useful to bring to a care team conversation.</p>
-        <div className="actions" style={{ justifyContent: "flex-start" }}>
-          <button className="ghost-btn on-paper" onClick={() => api.exportFile(token, "csv")}>Export CSV</button>
-          <button className="ghost-btn on-paper" onClick={() => api.exportFile(token, "pdf")}>Export PDF</button>
-        </div>
-      </div>
-
-      <div className="card danger-card">
-        <h2 className="danger-title">Delete account</h2>
-        <p className="settings-copy">This permanently deletes your account and every journal entry. There's no undo.</p>
-        {isGoogleAccount && <p className="settings-copy">Because this account uses Google sign-in, you can confirm deletion without entering a password.</p>}
-        {deleteError && <div className="error-msg">{deleteError}</div>}
-        {deletePending && !isGoogleAccount && (
-          <div className="field">
-            <label>Enter your password to confirm</label>
-            <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
-          </div>
-        )}
-        <div className="actions" style={{ justifyContent: "flex-start" }}>
-          <button
-            className={`danger-btn ${deletePending ? "confirming" : ""}`}
-            onClick={handleDeleteAccount}
-          >
-            {deletePending ? "Confirm permanent deletion" : "Delete my account"}
-          </button>
-        </div>
-      </div>
-
-      <div className="actions view-back" style={{ justifyContent: "flex-start" }}>
-        <button className="link-btn" style={{ color: "var(--sage)" }} onClick={() => setView("app")}>
+        <button type="button" className="text-arrow-btn" onClick={() => setView("app")}>
           &larr; Back to journal
         </button>
-      </div>
-    </>
+      </header>
+
+      {!user ? (
+        <section className="card">
+          <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 400, margin: "0 0 8px" }}>
+            You're browsing in preview mode
+          </h2>
+          <p style={{ color: "var(--muted)", margin: "0 0 20px", fontSize: 14.5 }}>
+            Sign in or create an account to save your journal entries privately across devices and export CSV or PDF reports.
+          </p>
+          <button type="button" className="btn-olive" onClick={onOpenAuth}>
+            Sign in or create account
+          </button>
+        </section>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          <section className="card">
+            <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 400, margin: "0 0 8px" }}>
+              Password
+            </h2>
+            {isGoogleAccount && (
+              <p style={{ color: "var(--muted)", fontSize: 14, margin: "0 0 14px" }}>
+                This account uses Google sign-in. Leave the current password blank to set a local password.
+              </p>
+            )}
+            {pwError && <div className="error-msg">{pwError}</div>}
+            {pwSuccess && <div className="success-msg">{pwSuccess}</div>}
+            {!isGoogleAccount && (
+              <div className="field">
+                <label>Current password</label>
+                <input
+                  className="input"
+                  type="password"
+                  value={currentPw}
+                  onChange={(e) => setCurrentPw(e.target.value)}
+                  autoComplete="current-password"
+                />
+              </div>
+            )}
+            <div className="field">
+              <label>{isGoogleAccount ? "Set a password" : "New password"}</label>
+              <input
+                className="input"
+                type="password"
+                value={newPw}
+                onChange={(e) => setNewPw(e.target.value)}
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+              />
+            </div>
+            <button type="button" className="btn-olive" onClick={handleChangePassword} disabled={pwLoading}>
+              {pwLoading ? "Updating..." : "Update password"}
+            </button>
+          </section>
+
+          <section className="card">
+            <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 400, margin: "0 0 8px" }}>
+              Export your pages
+            </h2>
+            <p style={{ color: "var(--muted)", fontSize: 14, margin: "0 0 18px" }}>
+              Download every journal entry you've written, with its detected emotional signals.
+            </p>
+            <div style={{ display: "flex", gap: 12 }}>
+              <button type="button" className="pill-outline-btn" onClick={() => api.exportFile(token, "csv")}>
+                Export CSV
+              </button>
+              <button type="button" className="pill-outline-btn" onClick={() => api.exportFile(token, "pdf")}>
+                Export PDF
+              </button>
+            </div>
+          </section>
+
+          <section className="card" style={{ borderColor: "var(--danger-border)" }}>
+            <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 400, color: "var(--danger)", margin: "0 0 8px" }}>
+              Delete account
+            </h2>
+            <p style={{ color: "var(--muted)", fontSize: 14, margin: "0 0 16px" }}>
+              This permanently deletes your account and every journal entry. There is no undo.
+            </p>
+            {deleteError && <div className="error-msg">{deleteError}</div>}
+            {deletePending && !isGoogleAccount && (
+              <div className="field">
+                <label>Enter your password to confirm</label>
+                <input
+                  className="input"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                />
+              </div>
+            )}
+            <button
+              type="button"
+              className="pill-outline-btn"
+              style={{
+                borderColor: "var(--danger)",
+                color: deletePending ? "#FFFFFF" : "var(--danger)",
+                background: deletePending ? "var(--danger)" : "transparent",
+              }}
+              onClick={handleDeleteAccount}
+            >
+              {deletePending ? "Confirm permanent deletion" : "Delete my account"}
+            </button>
+          </section>
+        </div>
+      )}
+    </main>
   );
 }

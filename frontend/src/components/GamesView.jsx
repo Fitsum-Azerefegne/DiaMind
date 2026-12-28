@@ -5,28 +5,44 @@ import ScrambleGame from "./games/ScrambleGame";
 import FeelingsGame from "./games/FeelingsGame";
 
 const TABS = [
-  { key: "feelings", label: "💙 Feelings Check-in" },
-  { key: "trivia", label: "Trivia" },
-  { key: "memory", label: "Memory Match" },
-  { key: "scramble", label: "Word Scramble" },
+  { key: "memory", label: "Memory match" },
+  { key: "trivia", label: "A quick question" },
+  { key: "feelings", label: "Feelings check-in" },
+  { key: "scramble", label: "Word scramble" },
 ];
 
 export default function GamesView({ setView }) {
-  const [active, setActive] = useState("feelings");
+  const [active, setActive] = useState("memory");
 
   return (
-    <>
-      <header className="hero">
-        <div className="eyebrow">DiaMind — take a breather</div>
-        <h1>You deserve a break 💙</h1>
-        <p>Check in with how you're feeling, or play a light game. No pressure, no scores that matter — just a moment for you.</p>
+    <main className="page-container">
+      <header className="editorial-header">
+        <div>
+          <div className="kicker">
+            <span className="kicker-line" />
+            A CHANGE OF PACE
+          </div>
+          <h1 className="editorial-title">
+            Take a gentle <em>breather.</em>
+          </h1>
+          <p className="editorial-subtitle">
+            No pressure, no scores that matter — just a quiet moment for you.
+          </p>
+        </div>
+
+        <button type="button" className="text-arrow-btn" onClick={() => setView("app")}>
+          &larr; Back to journal
+        </button>
       </header>
 
-      <div className="game-tabs">
+      <div className="subtabs" role="tablist" aria-label="Break activities">
         {TABS.map((tab) => (
           <button
+            type="button"
+            role="tab"
+            aria-selected={active === tab.key}
             key={tab.key}
-            className={`game-tab ${active === tab.key ? "active" : ""}`}
+            className={`subtab ${active === tab.key ? "active" : ""}`}
             onClick={() => setActive(tab.key)}
           >
             {tab.label}
@@ -34,16 +50,10 @@ export default function GamesView({ setView }) {
         ))}
       </div>
 
-      {active === "feelings" && <FeelingsGame />}
-      {active === "trivia" && <TriviaGame />}
       {active === "memory" && <MemoryGame />}
+      {active === "trivia" && <TriviaGame />}
+      {active === "feelings" && <FeelingsGame />}
       {active === "scramble" && <ScrambleGame />}
-
-      <div className="actions view-back" style={{ justifyContent: "flex-start" }}>
-        <button className="link-btn" onClick={() => setView("app")}>
-          &larr; Back to journal
-        </button>
-      </div>
-    </>
+    </main>
   );
 }
